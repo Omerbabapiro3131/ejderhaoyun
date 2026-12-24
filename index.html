@@ -79,6 +79,10 @@ body.giris #ekBar{left:auto;right:12px;top:12px}
 @media (min-width:701px) and (min-height:561px){body:not(.dok):not(.tahta) #ekBar{display:none!important}}
 body.dur #altyazi{opacity:0}
 body.tahta #kandiller{left:33%}
+#duzenP{display:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:10;padding:16px;gap:10px;flex-wrap:wrap;justify-content:center;width:min(420px,80vw);background:#101622;border-radius:16px;text-align:center;font-size:19px}
+#duzenP span{width:100%}#duzenP button{min-height:64px;padding:0 20px;font-size:19px;border:1.5px solid rgba(244,234,214,.6);border-radius:12px}
+body.duzen #duzenP{display:flex}
+body.duzen .dgm,body.duzen #ekBar button,body.duzen #tBar button:not(#tDuzen){outline:3px dashed #ef6a3c;outline-offset:3px;touch-action:none;cursor:move}
 body.tahta.uc:not(.dur):not(.foto) #tStick{bottom:130px}
 </style>
 </head>
@@ -101,7 +105,7 @@ body.tahta.uc:not(.dur):not(.foto) #tStick{bottom:130px}
 <div class="ust" id="durP"><h2>Duraklatıldı</h2><button id="devam">Uçmaya devam et</button><button id="kaliteD">Kalite</button><button id="bastan">Baştan başla</button><button id="tahtaD">Akıllı tahta modu</button></div>
 <div id="ekBar"><button id="bIn">Yere in</button><button id="bVapur">Vapura bin</button><button id="bSeviye">Kahramanmaraş'a geç</button><button id="bYon">Yönetici</button></div>
 <div id="fBar"><button data-f="kaydet">Kaydet</button><button data-f="sol">Sola döndür</button><button data-f="sag">Sağa döndür</button><button data-f="yak">Yaklaş</button><button data-f="uzak">Uzaklaş</button><button data-f="don">Uçuşa dön</button></div>
-<div id="yon"></div><div id="tStick"><i></i></div><div id="tBar"><button data-k="Escape">Duraklat</button><button data-k="KeyC">Kamera</button><button data-k="KeyT">Saat</button><button data-k="KeyM">Ses</button><button data-k="KeyP">Fotoğraf</button><button data-k="KeyI">Ters eksen</button><button id="tTam">Tam ekran</button></div><button class="dgm" id="dFren">Fren</button><button class="dgm" id="dKukre">Kükre</button><button class="dgm" id="dKanat">Kanat</button><button class="dgm" id="dDal">Dal</button><button class="dgm" id="dAtes">Ateş</button>
+<div id="yon"></div><div id="tStick"><i></i></div><div id="tBar"><button data-k="Escape">Duraklat</button><button data-k="KeyC">Kamera</button><button data-k="KeyT">Saat</button><button data-k="KeyM">Ses</button><button data-k="KeyP">Fotoğraf</button><button data-k="KeyI">Ters eksen</button><button id="tTam">Tam ekran</button><button id="tDuzen">Butonları taşı</button></div><div id="duzenP"><span>Butonları parmağınla istediğin yere sürükle.</span><button id="duzenBitti">Bitti</button><button id="duzenSifirla">Eski yerlerine döndür</button></div><button class="dgm" id="dFren">Fren</button><button class="dgm" id="dKukre">Kükre</button><button class="dgm" id="dKanat">Kanat</button><button class="dgm" id="dDal">Dal</button><button class="dgm" id="dAtes">Ateş</button>
 <div class="ust" id="yukle"><svg viewBox="0 0 60 54" aria-hidden="true"><g fill="#f4ead6"><circle cx="30" cy="14" r="13"/><circle cx="14" cy="40" r="13"/><circle cx="46" cy="40" r="13"/></g><g fill="#ef6a3c"><circle cx="30" cy="17.5" r="8"/><circle cx="14" cy="43.5" r="8"/><circle cx="46" cy="43.5" r="8"/></g></svg><div id="yukB"><div id="yukC"></div></div><div id="yukT">Hazırlanıyor</div></div>
 <script>for(let i=0;i<7;i++)document.getElementById('kandiller').insertAdjacentHTML('beforeend','<i id="kl'+i+'"><svg viewBox="0 0 15 24"><path d="M4 1h7l-1.6 6.5C13 9.500 14 12 13.200 15 12.400 18 9.500 19.500 9 21.500L10.500 23h-6L6 21.500C5.500 19.500 2.600 18 1.800 15 1 12 2 9.500 5.600 7.500z"/></svg></i>')</script>
 <script>/* three.js r188 — MIT Lisansı — © 2010-2026 three.js authors — https://threejs.org */
@@ -6089,7 +6093,7 @@ function tahtaKur() {
   const birak = () => { id = null; DOK.x = DOK.y = 0; top.style.transform = ''; st.style.left = st.style.top = st.style.bottom = ''; };
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (O.durum !== 'uc' || O.dur || id !== null || e.clientX > innerWidth * .55) return;
+    if (O.durum !== 'uc' || O.dur || O.duzen || id !== null || e.clientX > innerWidth * .55) return;
     id = e.pointerId; sx = e.clientX; sy = e.clientY; cv.setPointerCapture?.(id);
     st.style.left = (sx - 100) + 'px'; st.style.top = (sy - 100) + 'px'; st.style.bottom = 'auto';
   });
@@ -6115,13 +6119,39 @@ function tahtaKur() {
   for (const el of document.querySelectorAll('#tBar [data-k]')) el.onclick = () => { if (el.dataset.k === 'Escape') { birak(); bas.forEach(f => f()); } el.blur(); tus(el.dataset.k); tus(el.dataset.k, 'keyup'); };
   $('tTam').onclick = () => document.fullscreenElement ? document.exitFullscreen() : tamEkran();
   $('basla').addEventListener('click', tamEkran);
+  // buton düzenleme modu: oyun donar, butonlar sürüklenir, yerleri tarayıcıda saklanır
+  const SEC = '.dgm,#ekBar button,#tBar button:not(#tDuzen)', ad = el => el.id || el.dataset.k;
+  let yer = {}, tut = null;
+  try { yer = JSON.parse(oku('poyraz-duzen')) || {}; } catch (e) {}
+  const koy = (el, x, y) => { yer[ad(el)] = [x, y]; el.style.translate = x + 'px ' + y + 'px'; };
+  const sigdir = (el, x, y) => {   // ekranın dışına taşmasın
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const [ex, ey] = (el.style.translate || '0px 0px').split(' ').map(parseFloat), sol = r.left - ex, ust = r.top - (ey || 0);
+    koy(el, clamp(x, -sol, innerWidth - sol - r.width), clamp(y, -ust, innerHeight - ust - r.height));
+  };
+  const hepsi = () => document.querySelectorAll(SEC);
+  for (const el of hepsi()) { const p = yer[ad(el)]; if (p) el.style.translate = p[0] + 'px ' + p[1] + 'px'; }
+  const toparla = () => { for (const el of hepsi()) { const p = yer[ad(el)]; if (p) sigdir(el, p[0], p[1]); } };
+  addEventListener('resize', toparla);
+  const bitir = () => { if (!O.duzen) return; O.duzen = false; tut = null; document.body.classList.remove('duzen'); yaz('poyraz-duzen', JSON.stringify(yer)); };
+  O.duzenBitir = bitir;
+  $('tDuzen').onclick = () => { if (O.duzen) return bitir(); birak(); bas.forEach(f => f()); for (const k in TUS) TUS[k] = false; O.duzen = true; document.body.classList.add('duzen'); toparla(); };
+  $('duzenBitti').onclick = bitir;
+  $('duzenSifirla').onclick = () => { for (const el of hepsi()) el.style.translate = ''; yer = {}; };
+  const hedef = e => O.duzen && e.target.closest?.(SEC);
+  const yut = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  addEventListener('pointerdown', e => { const el = hedef(e); if (!el) return; yut(e); if (tut) return; const p = yer[ad(el)] || [0, 0]; tut = { el, id: e.pointerId, x: e.clientX - p[0], y: e.clientY - p[1] }; el.setPointerCapture?.(e.pointerId); }, true);
+  addEventListener('pointermove', e => { if (tut && e.pointerId === tut.id) { yut(e); sigdir(tut.el, e.clientX - tut.x, e.clientY - tut.y); } }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (tut && e.pointerId === tut.id) tut = null; }, true);
+  addEventListener('click', e => { if (hedef(e)) yut(e); }, true);
+  addEventListener('keydown', e => { if (O.duzen) { yut(e); if (e.code === 'Escape') bitir(); } }, true);
 }
 
 function basla() {
   if (O.durum !== 'giris') return; if (!SES) { try { SES = new Ses(); } catch (e) {} } SES?.C.resume(); O.durum = 'uc'; document.body.className = 'uc' + (DOK.var ? ' dok' : '') + (TAHTA ? ' tahta' : ''); D.koy(1180, 128, -60, PI / 2 + .04); O.kam.yaw = D.yaw; O.kam.gec = 0; O.kam.gp = new V3(1262, 132, -118); const m = new M4().lookAt(O.kam.gp, D.p, new V3(0, 1, 0)); O.kam.gq = new Quat().setFromRotationMatrix(m); O.kara = 1; O.gor = {}; O.yb = O.t + 14; kilitle(); setTimeout(() => altyazi('Yedi kandil söndü.', MARAS ? 'Kahramanmaraş ateşini bekliyor. İlki kalenin üstünde.' : 'Şehir ateşini bekliyor. İlki Kız Kulesi’nin üstünde.', 6.5, 'kandil'), 1500); setTimeout(() => $('yardim').classList.add('sol'), 16000);
 }
 function kilitle() { if (DOK.var) return; try { const p = $('tuval').requestPointerLock?.(); p?.catch?.(() => { FARE.konum = true; }); } catch (e) { FARE.konum = true; } }
-function duraklat(d) { O.dur = d; document.body.classList.toggle('dur', d); for (const k in TUS) TUS[k] = false; if (d) { document.exitPointerLock?.(); $('devam').focus({ preventScroll: true }); } else document.activeElement?.blur(); }
+function duraklat(d) { if (d) O.duzenBitir?.(); O.dur = d; document.body.classList.toggle('dur', d); for (const k in TUS) TUS[k] = false; if (d) { document.exitPointerLock?.(); $('devam').focus({ preventScroll: true }); } else document.activeElement?.blur(); }
 function fotoGec() { if (O.durum !== 'uc') return; O.foto = !O.foto; document.body.classList.toggle('foto', O.foto); if (O.foto) { O.fk.a = O.kam.yaw + .7; O.fk.b = .18; O.fk.d = 38; } }
 function dinle() {
   addEventListener('keydown', e => { if (e.code === 'Tab') return; if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); if (e.repeat) return; TUS[e.code] = true; if (O.durum === 'giris' && (e.code === 'Enter' || e.code === 'Space')) { if (document.activeElement?.tagName !== 'BUTTON' || document.activeElement.id === 'basla') basla(); return; } if (O.durum !== 'uc') return; if (e.code === 'Escape') { if (O.foto) fotoGec(); else duraklat(!O.dur); return; } if (O.dur) return;
@@ -6159,7 +6189,7 @@ async function kur() {
   R.outputColorSpace = THREE.LinearSRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.shadowMap.enabled = false; R.info.autoReset = false; R.debug.checkShaderErrors = !!QS.get('w'); SAHNE = new THREE.Scene(); KAM = new THREE.PerspectiveCamera(58, 1, 1.2, 60000); KAM.layers.set(0);
   dinle(); say('Kıyılar çiziliyor', .06); await bek(); haritaKur(); geoDoku(); say('Hava ve bulut hazırlanıyor', .22); await bek(); ATM = new Atmosfer(); const { tVol, tPul } = gurultuKur(); PUL = tPul; ARAZI = araziKur(); say('Camiler, kuleler, köprüler kuruluyor', .38); await bek(); const once = SAHNE.children.length; yapilarKur(); if (MARAS) { SAHNE.children.slice(once).forEach(o => o.visible = false); CARP.length = 0; OBS.fill(0); marasKur(); }  say('126 bin ev diziliyor', .50); await bek(); O.sayi = sehirKur(); say('Deniz dolduruluyor', .62); await bek(); OKY = new Okyanus(); DAL = new Dalgacik(); SU = suKur(OKY, DAL); SAHNE.add(SU); BUL = new Bulutlar(tVol); SON = new SonIslem(tVol, BUL); ISIK = new Isik(ATM); PRC = new Parcaciklar(); say('Ejderha uyanıyor', .76); await bek(); D = new Ucus('poyraz'); D.koy(260, 70, -260, 1.4); CN = new Canlilar(); KL = new Kalyonlar(); KN = new Kandiller(); FN = new DilekFenerleri(); boyutla(); say('Işık ayarlanıyor', .88); await bek();
   FN.mesh.visible = true; O.durum = 'giris'; for (let i = 0; i < 3; i++) { adim(1 / 60); ciz(1 / 60, D.poz); await bek(); } FN.mesh.visible = false; say('', 1); O.kara = 1; document.body.className = 'giris' + (DOK.var ? ' dok' : '') + (TAHTA ? ' tahta' : '');
-  if (!QS.get('w')) { let son = performance.now(), top = 0, n = 0, bek2 = 2, sabir = 6, kotu = 0; const don = t => { requestAnimationFrame(don); let dt = Math.min((t - son) / 1000, .05); if (document.hidden) { son = t; return; } if (dt < .0015) return; if (O.dur) { SES?.guncelle(dt, { hiz: 0, dal: 0, irt: 60, alt: 500, ates: false, gunduz: 0 }); return; } if (t - son < 90) { top += t - son; n++; } son = t; const d = adim(dt); ciz(d, D.poz); if (O.kaydet) { O.kaydet = false; cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'poyraz.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); }
+  if (!QS.get('w')) { let son = performance.now(), top = 0, n = 0, bek2 = 2, sabir = 6, kotu = 0; const don = t => { requestAnimationFrame(don); let dt = Math.min((t - son) / 1000, .05); if (document.hidden) { son = t; return; } if (dt < .0015) return; if (O.dur || O.duzen) { SES?.guncelle(dt, { hiz: 0, dal: 0, irt: 60, alt: 500, ates: false, gunduz: 0 }); return; } if (t - son < 90) { top += t - son; n++; } son = t; const d = adim(dt); ciz(d, D.poz); if (O.kaydet) { O.kaydet = false; cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'poyraz.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }); }
       if (n >= 50) { const o = top / n; top = n = 0; bek2--; if (bek2 <= 0) { kotu = o > 20.5 ? kotu + 1 : 0; if (kotu > 1 && dinOlcek > .5) { kotu = 0; dinOlcek = Math.max(.5, dinOlcek * .87); boyutla(); bek2 = sabir; sabir = Math.min(60, sabir * 2); } else if (!kotu && o < 17.6 && dinOlcek < 1) { dinOlcek = Math.min(1, dinOlcek * 1.09); boyutla(); bek2 = Math.max(3, sabir / 2); } } } }; requestAnimationFrame(don); }
   window.__poyraz = { O, D, DOK, hedefKandil, Ses, get SES() { return SES; }, get olcek() { return dinOlcek; }, ISIK, U, KN, KL, FN, SON, TUS, kukret, atesPuskur, adim, ciz, basla, yak, CN, get LD() { return LD; }, KAM, R, SAAT, DAL, PRC, ARAZI, YER, kare: () => kare }; window.__hazir = true;
 }
